@@ -1,0 +1,106 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.gdut.education.mapper.HomeworkMapper">
+    <select id="findAll" resultType="com.gdut.education.pojo.Homework">
+        select homework_id, title, content, homework_path, homework_name, is_deleted, release_time, deadline,fk_user_id,fk_course_id, create_time from t_homework
+        where fk_user_id = #{user_id,jdbcType=INTEGER}
+        and fk_course_id = #{course_id,jdbcType=INTEGER}
+    </select>
+    <!--    创建作业，选择性添加作业-->
+    <insert id="insertSelective" parameterType="com.gdut.education.pojo.Homework">
+        insert into t_homework
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="title != null">
+                title,
+            </if>
+            <if test="content != null">
+                content,
+            </if>
+            <if test="homework_path != null">
+                homework_path,
+            </if>
+            <if test="homework_name != null">
+                homework_name,
+            </if>
+            <if test="deadline != null">
+                deadline,
+            </if>
+            <if test="fk_user_id != null">
+                fk_user_id,
+            </if>
+            <if test="fk_course_id != null">
+                fk_course_id,
+            </if>
+        </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="title != null">
+                #{title,jdbcType=VARCHAR},
+            </if>
+            <if test="content != null">
+                #{content,jdbcType=VARCHAR},
+            </if>
+            <if test="homework_path != null">
+                #{homework_path,jdbcType=VARCHAR},
+            </if>
+            <if test="homework_name != null">
+                #{homework_name,jdbcType=VARCHAR},
+            </if>
+            <if test="deadline != null">
+                #{deadline,jdbcType=VARCHAR},
+            </if>
+            <if test="fk_user_id != null">
+                #{fk_user_id,jdbcType=INTEGER},
+            </if>
+            <if test="fk_course_id != null">
+                #{fk_course_id,jdbcType=INTEGER},
+            </if>
+        </trim>
+    </insert>
+
+<!--    删除作业-->
+    <delete id="deleteById">
+        DELETE FROM t_homework
+        where homework_id = #{homework_id,jdbcType=INTEGER}
+    </delete>
+
+<!--    查询学生未提交的作业信息-->
+    <select id="selectStudentNotSubmit" resultType="com.gdut.education.pojo.Homework">
+        SELECT * FROM t_homework
+        WHERE fk_user_id = #{user_id,jdbcType=INTEGER}
+        AND fk_course_id = #{course_id,jdbcType=INTEGER}
+        AND homework_id NOT IN (SELECT fk_homework_id FROM t_submit_homework WHERE fk_user_id = #{student_id,jdbcType=INTEGER});
+    </select>
+
+<!--    查询学生已经提交的作业信息-->
+
+    <select id="selectStudentSubmit" resultType="com.gdut.education.pojo.vo.HomeworkStuSubmitInfo">
+        SELECT h.*,sh.fk_user_id student_user_id,sh.submit_homework_id, sh.grade,sh.submit_path,sh.submit_name,sh.note,sh.comments,sh.create_time submit_create_time
+        FROM t_homework h,t_submit_homework sh
+        WHERE h.fk_course_id = #{course_id,jdbcType=INTEGER}
+        AND h.fk_user_id = #{user_id,jdbcType=INTEGER}
+        AND h.homework_id = sh.fk_homework_id
+        AND sh.fk_user_id = #{student_id,jdbcType=INTEGER};
+    </select>
+
+    <select id="submitHomeworkSituationAll" resultType="com.gdut.education.pojo.vo.SubmitHomeworkSituationAll">
+        SELECT h.*,sh.submit_homework_id,sh.submit_homework_id,sh.grade,sh.comments,sh.submit_path,sh.submit_name,sh.note,sh.fk_user_id student_id
+        FROM t_homework h LEFT JOIN t_submit_homework sh
+        ON h.homework_id = sh.fk_homework_id
+        AND sh.fk_user_id = #{student_id,jdbcType=INTEGER}
+        OR sh.submit_homework_id IS NULL
+        AND h.fk_user_id= #{user_id,jdbcType=INTEGER} AND h.fk_course_id = #{course_id,jdbcType=INTEGER};
+    </select>
+
+<!--    作业的模糊查询 - 作业名 - 作业截止时间-->
+    <select id="selectByStr" resultType="com.gdut.education.pojo.Homework">
+        select * from t_homework
+        where fk_course_id = #{course_id,jdbcType=INTEGER}
+        and title like concat('%',#{str,jdbcType=VARCHAR},'%') and deadline like concat('%',#{str,jdbcType=VARCHAR},'%')
+    </select>
+
+<!--    根据作业ID查询作业-->
+    <select id="selectById" resultType="com.gdut.education.pojo.Homework">
+        select * from t_homework
+        where homework_id = #{homework_id,jdbcType=INTEGER}
+    </select>
+</mapper>

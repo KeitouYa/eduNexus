@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.gdut.education.mapper.UserCourseMapper">
+<!--    查询课程内所有用户-->
+<select id="selectUserInCourseByCourseId" resultType="com.gdut.education.pojo.vo.UsersInCourseInfo">
+    SELECT user_id, user_name,phone,user_role,college, faculty, user_number,real_name,total_grade,course_id
+    from users_in_course_info_view
+    where course_id = #{course_id,jdbcType=INTEGER}
+</select>
+<!--    选择性插入 用户参与课程记录-->
+<insert id="insertSelective" parameterType="com.gdut.education.pojo.UserCourse">
+    insert into t_user_course
+    <trim prefix="(" suffix=")" suffixOverrides=",">
+        <if test="fk_user_id != null">
+            fk_user_id,
+        </if>
+        <if test="fk_course_id != null">
+            fk_course_id,
+        </if>
+    </trim>
+    <trim prefix="values (" suffix=")" suffixOverrides=",">
+        <if test="fk_user_id != null">
+            #{fk_user_id,jdbcType=INTEGER},
+        </if>
+        <if test="fk_course_id != null">
+            #{fk_course_id,jdbcType=INTEGER},
+        </if>
+    </trim>
+</insert>
+
+<!--    将用户移除该课程-->
+    <delete id="deleteByStuId">
+        delete from t_user_course
+        where fk_user_id =  #{user_id,jdbcType=INTEGER}
+        and fk_course_id =  #{course_id,jdbcType=INTEGER}
+    </delete>
+</mapper>

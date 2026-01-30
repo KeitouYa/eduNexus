@@ -1,0 +1,157 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.gdut.education.mapper.UserMapper">
+<select id="selectById" resultType="com.gdut.education.pojo.User">
+    select user_id, user_name, user_password, phone, user_role, access, college, faculty, user_number,real_name from t_user
+    where user_id = #{user_id,jdbcType=INTEGER}
+</select>
+
+
+ <!--   查询所有-->
+<select id="findAll" resultType="com.gdut.education.pojo.User">
+    select user_id, user_name, user_password, phone, user_role, access, college, faculty, user_number,real_name from t_user
+</select>
+<!--    根据用户名精确查询-->
+<select id="selectByUserName" resultType="com.gdut.education.pojo.User">
+    select user_id, user_name, user_password, phone, user_role, access, college, faculty, user_number,real_name from t_user
+    where user_name = #{user_name,jdbcType=VARCHAR}
+</select>
+
+<!--    根据字符串模糊查询用户-->
+<select id="selectByStr" resultType="com.gdut.education.pojo.User">
+    select * from t_user
+    where user_name like concat('%',#{str,jdbcType=VARCHAR},'%')
+    or phone like concat('%',#{str,jdbcType=VARCHAR},'%')
+    or user_role like concat('%',#{str,jdbcType=VARCHAR},'%')
+    or faculty like concat('%',#{str,jdbcType=VARCHAR},'%')
+    or user_number like concat('%',#{str,jdbcType=VARCHAR},'%')
+    or real_name like concat('%',#{str,jdbcType=VARCHAR},'%')
+</select>
+
+<!--    登录的视图查询 -->
+<select id="adminLogin" resultType="com.gdut.education.pojo.User">
+    select user_id, user_name, user_password, phone, user_role, access, college, faculty, user_number,real_name from adminLogin
+    where user_name = #{user_name,jdbcType=VARCHAR} and user_password = #{user_password,jdbcType=VARCHAR}
+</select>
+<select id="teacherLogin" resultType="com.gdut.education.pojo.User">
+    select user_id, user_name, user_password, phone, user_role, access, college, faculty, user_number,real_name from teacherLogin
+    where user_name = #{user_name,jdbcType=VARCHAR} and user_password = #{user_password,jdbcType=VARCHAR}
+</select>
+<select id="studentLogin" resultType="com.gdut.education.pojo.User">
+    select user_id, user_name, user_password, phone, user_role, access, college, faculty, user_number,real_name from studentLogin
+    where user_name = #{user_name,jdbcType=VARCHAR} and user_password = #{user_password,jdbcType=VARCHAR}
+</select>
+
+
+
+    <!--    选择性插入-->
+    <insert id="insertSelective" parameterType="com.gdut.education.pojo.User">
+        insert into t_user
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="user_name != null">
+                user_name,
+            </if>
+            <if test="user_password != null">
+                user_password,
+            </if>
+            <if test="phone != null">
+                phone,
+            </if>
+            <if test="user_role != null">
+                user_role,
+            </if>
+            <if test="access != null">
+                access,
+            </if>
+            <if test="college != null">
+                college,
+            </if>
+            <if test="faculty != null">
+                faculty,
+            </if>
+            <if test="user_number != null">
+                user_number,
+            </if>
+            <if test="real_name != null">
+                real_name,
+            </if>
+        </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="user_name != null">
+                #{user_name,jdbcType=VARCHAR},
+            </if>
+            <if test="user_password != null">
+                #{user_password,jdbcType=VARCHAR},
+            </if>
+            <if test="phone != null">
+                #{phone,jdbcType=VARCHAR},
+            </if>
+            <if test="user_role != null">
+                #{user_role,jdbcType=VARCHAR},
+            </if>
+            <if test="access != null">
+                #{access,jdbcType=VARCHAR},
+            </if>
+            <if test="college != null">
+                #{college,jdbcType=VARCHAR},
+            </if>
+            <if test="faculty != null">
+                #{faculty,jdbcType=VARCHAR},
+            </if>
+            <if test="user_number != null">
+                #{user_number,jdbcType=VARCHAR},
+            </if>
+            <if test="real_name != null">
+                #{real_name,jdbcType=VARCHAR},
+            </if>
+        </trim>
+    </insert>
+
+
+<!--    根据ID，选择性更新-->
+<!--    <update id="updateByPrimaryKeySelective" parameterType="com.gdut.education.pojo.User">-->
+<!--        update t_user-->
+<!--        <set>-->
+<!--            <if test="user_name != null">-->
+<!--                user_name=#{user_name,jdbcType=VARCHAR},-->
+<!--            </if>-->
+<!--            <if test="college != null">-->
+<!--                college=#{college,jdbcType=VARCHAR},-->
+<!--            </if>-->
+<!--            <if test="faculty != null">-->
+<!--                faculty=#{faculty,jdbcType=VARCHAR},-->
+<!--            </if>-->
+<!--            <if test="user_number !=null ">-->
+<!--                user_number=#{user_number,jdbcType=VARCHAR}-->
+<!--            </if>-->
+<!--            <if test="real_name !=null">-->
+<!--                real_name = #{real_name,jdbcType=VARCHAR}-->
+<!--            </if>-->
+<!--        </set>-->
+<!--        where user_id = #{user_id,jdbcType=INTEGER}-->
+<!--    </update>-->
+
+<!--    选择性更新，根据user_name用户名-->
+
+<update id="updateByPrimaryKeySelective" parameterType="com.gdut.education.pojo.User">
+    update t_user
+    set user_name=#{user_name,jdbcType=VARCHAR},college=#{college,jdbcType=VARCHAR},
+    faculty=#{faculty,jdbcType=VARCHAR},user_number=#{user_number,jdbcType=VARCHAR},
+    real_name = #{real_name,jdbcType=VARCHAR}
+    where user_id =  #{user_id,jdbcType=INTEGER}
+</update>
+
+    <update id="updatePwdById" parameterType="com.gdut.education.pojo.User">
+        update t_user
+        set user_password = #{user_password,jdbcType=VARCHAR}
+        where user_id =  #{user_id,jdbcType=INTEGER}
+    </update>
+<!--********* 删除*********-->
+    <delete id="deleteByID">
+        delete from t_user where user_id = #{user_id,jdbcType=INTEGER}
+    </delete>
+
+    <delete id="deleteByName">
+        delete from t_user where user_name = #{user_name,jdbcType=VARCHAR}
+    </delete>
+</mapper>

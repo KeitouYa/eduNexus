@@ -1,0 +1,90 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.gdut.education.mapper.AttendanceMapper">
+<!--    选择性插入考勤信息-->
+    <insert id="insertSelective" parameterType="com.gdut.education.pojo.Attendance">
+        insert into t_attendance
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="attendance_type != null">
+                attendance_type,
+            </if>
+            <if test="info != null">
+                info,
+            </if>
+            <if test="attendance_time != null">
+                attendance_time,
+            </if>
+            <if test="fk_user_id != null">
+                fk_user_id,
+            </if>
+            <if test="fk_course_id != null">
+                fk_course_id,
+            </if>
+            <if test="deadline != null">
+                deadline,
+            </if>
+        </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="attendance_type != null">
+                #{attendance_type,jdbcType=VARCHAR},
+            </if>
+            <if test="info != null">
+                #{info,jdbcType=VARCHAR},
+            </if>
+            <if test="attendance_time != null">
+                #{attendance_time,jdbcType=VARCHAR},
+            </if>
+            <if test="fk_user_id != null">
+                #{fk_user_id,jdbcType=INTEGER},
+            </if>
+            <if test="fk_course_id != null">
+                #{fk_course_id,jdbcType=INTEGER},
+            </if>
+            <if test="deadline != null">
+                #{deadline,jdbcType=VARCHAR},
+            </if>
+        </trim>
+    </insert>
+
+<!--    查询当前未结束的考勤-->
+<select id="selectNotEnd" resultType="com.gdut.education.pojo.Attendance">
+    select attendance_id, attendance_type, info, attendance_time, is_end, fk_user_id, fk_course_id,create_time
+    from t_attendance
+    where is_end = #{is_end, jdbcType=VARCHAR}
+</select>
+    
+<select id="selectByFkId" resultType="com.gdut.education.pojo.Attendance">
+    select * from t_attendance
+    where fk_user_id = #{user_id,jdbcType=INTEGER}
+    and fk_course_id = #{course_id,jdbcType=INTEGER}
+</select>
+
+    <select id="selectById" resultType="com.gdut.education.pojo.Attendance">
+        select * from t_attendance
+        where attendance_id = #{attendance_id,jdbcType=INTEGER}
+    </select>
+
+<!--    查询某同学在某课程内的考勤情况-->
+<select id="selectStudentSignSituation" resultType="com.gdut.education.pojo.vo.AttendanceSituationAll">
+    SELECT a.*,b.user_sign_id, b.sign_result, b.create_time sign_time, b.fk_user_id student_id
+    FROM t_attendance a LEFT JOIN t_user_sign b
+    ON a.attendance_id = b.fk_attendance_id
+    and a.fk_user_id=#{user_id,jdbcType=INTEGER} AND a.fk_course_id=#{course_id,jdbcType=INTEGER}
+    and (b.fk_user_id = #{student_id,jdbcType=INTEGER} OR user_sign_id IS NULL);
+</select>
+    <delete id="deleteById">
+        delete from t_attendance where attendance_id = #{attendance_id,jdbcType=INTEGER}
+    </delete>
+
+    <select id="selectAttendanceSituation" resultType="com.gdut.education.pojo.vo.CourseAttendanceSituationStatistic">
+        select * from all_course_attendance_situation_statistic
+        where course_id = #{course_id,jdbcType=INTEGER} AND teacher_id = #{teacher_id,jdbcType=INTEGER}
+        AND sign_result = #{sign_result, jdbcType=VARCHAR} ;
+    </select>
+
+    <update id="updateIsEnd">
+        update t_attendance
+        set is_end = #{is_end,jdbcType=VARCHAR}
+        where attendance_id = #{attendance_id,jdbcType=INTEGER}
+    </update>
+</mapper>

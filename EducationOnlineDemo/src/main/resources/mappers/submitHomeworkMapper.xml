@@ -1,0 +1,81 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.gdut.education.mapper.SubmitHomeworkMapper">
+    <select id="selectByHomeworkId" resultType="com.gdut.education.pojo.vo.UserSubmitHomeworkInCourseInfo">
+        select * from user_submit_homework_in_course_info
+        where fk_homework_id = #{homework_id,jdbcType=INTEGER}
+    </select>
+
+<!--    选择性更新信息 updateSelective-->
+    <update id="updateSelective" parameterType="com.gdut.education.pojo.SubmitHomework">
+        update t_submit_homework
+        <set>
+            <if test="grade != null">
+                grade=#{grade,jdbcType=VARCHAR},
+            </if>
+            <if test="submit_path != null">
+                submit_path=#{submit_path,jdbcType=VARCHAR},
+            </if>
+            <if test="submit_name != null">
+                submit_name=#{submit_name,jdbcType=VARCHAR},
+            </if>
+            <if test="homework_status != null">
+                homework_status=#{homework_status,jdbcType=VARCHAR},
+            </if>
+            <if test="note != null">
+                note=#{note,jdbcType=VARCHAR},
+            </if>
+            <if test="comments != null">
+                comments=#{comments,jdbcType=VARCHAR},
+            </if>
+        </set>
+        where submit_homework_id = #{submit_homework_id,jdbcType=INTEGER}
+    </update>
+
+<!--选择性插入-->
+    <insert id="insertSubmitHomework" parameterType="com.gdut.education.pojo.SubmitHomework">
+        insert into t_submit_homework
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="submit_path != null">
+                submit_path,
+            </if>
+            <if test="submit_name != null">
+                submit_name,
+            </if>
+            <if test="note != null">
+                note,
+            </if>
+            <if test="fk_user_id != null">
+                fk_user_id,
+            </if>
+            <if test="fk_homework_id != null">
+                fk_homework_id,
+            </if>
+        </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="submit_path != null">
+                #{submit_path,jdbcType=VARCHAR},
+            </if>
+            <if test="submit_name != null">
+                #{submit_name,jdbcType=VARCHAR},
+            </if>
+            <if test="note != null">
+                #{note,jdbcType=VARCHAR},
+            </if>
+            <if test="fk_user_id != null">
+                #{fk_user_id,jdbcType=INTEGER},
+            </if>
+            <if test="fk_homework_id != null">
+                #{fk_homework_id,jdbcType=INTEGER},
+            </if>
+        </trim>
+    </insert>
+
+<!--    根据作业ID和用户ID查询提交记录-->
+    <select id="selectByHomeworkIdAndUserId" resultType="com.gdut.education.pojo.SubmitHomework">
+        select * from t_submit_homework
+        where fk_homework_id = #{homework_id,jdbcType=INTEGER}
+        and fk_user_id = #{user_id,jdbcType=INTEGER}
+    </select>
+
+</mapper>

@@ -1,0 +1,174 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.gdut.education.mapper.CourseMapper">
+<!--    修改-->
+    <update id="updateByPrimaryKeyCourseId">
+        update t_course
+        set course_code = #{code,jdbcType=VARCHAR}
+        where course_id = #{course_id,jdbcType=INTEGER}
+    </update>
+
+<!--    选择性修改课程信息,但是不能修改user_id-->
+    <update id="updateByPrimaryNoFkUserId" parameterType="com.gdut.education.pojo.Course">
+        update t_course
+        <set>
+            <if test="course_name != null">
+                course_name=#{course_name,jdbcType=VARCHAR},
+            </if>
+            <if test="course_code != null">
+                course_code=#{course_code,jdbcType=VARCHAR},
+            </if>
+            <if test="introduce != null">
+                introduce=#{introduce,jdbcType=VARCHAR},
+            </if>
+            <if test="semester != null">
+                semester=#{semester,jdbcType=VARCHAR},
+            </if>
+            <if test="term != null">
+                term=#{term,jdbcType=VARCHAR},
+            </if>
+        </set>
+        where course_id = #{course_id,jdbcType=INTEGER}
+    </update>
+<!--    查询课程-->
+<!--    查询用户user_id下未设置课程码的课程-->
+    <select id="selectNoCourseCode" resultType="int">
+        select course_id from t_course where fk_user_id = #{user_id,jdbcType=INTEGER}
+    </select>
+<!--    根据id查询所教授的课程：我教的-->
+    <select id="findByFkUserID" resultType="com.gdut.education.pojo.Course">
+        SELECT * FROM t_course
+        where fk_user_id = #{user_id,jdbcType=INTEGER}
+    </select>
+
+<!--    连接查询-->
+    <select id="selectByUserId" resultType="com.gdut.education.pojo.Course">
+        SELECT c.* FROM t_course c,t_user_course uc
+        WHERE uc.fk_user_id = #{user_id,jdbcType=INTEGER}
+        AND c.course_id = uc.fk_course_id;
+    </select>
+    <!--    根据id查询所学习的课程：我学的-->
+    <select id="selectLearnCourseByUserID" resultType="com.gdut.education.pojo.Course">
+        SELECT c.course_name,c.course_code,c.introduce,c.semester,c.term,c.fk_user_id FROM t_course c,t_user_course uc
+        WHERE c.course_id = uc.fk_course_id
+        AND uc.fk_user_id = #{user_id,jdbcType=INTEGER};
+    </select>
+
+<!--    学生根据学年查询-->
+    <select id="studentSelectBySemester" resultType="com.gdut.education.pojo.Course">
+        SELECT c.* FROM t_course c,t_user_course uc
+        WHERE uc.fk_user_id = #{learn_user_id,jdbcType=INTEGER}
+        and  c.semester = #{semester,jdbcType=VARCHAR}
+        AND c.course_id = uc.fk_course_id;
+    </select>
+
+<!--    学生根据学年、学期查询-->
+    <select id="studentSelectByTime" resultType="com.gdut.education.pojo.Course">
+        SELECT c.* FROM t_course c,t_user_course uc
+        WHERE uc.fk_user_id = #{learn_user_id,jdbcType=INTEGER}
+        and  c.semester = #{semester,jdbcType=VARCHAR}
+        and c.term = #{term,jdbcType=VARCHAR}
+        AND c.course_id = uc.fk_course_id;
+    </select>
+    
+<!--    模糊查询-->
+    <select id="findByStr" resultType="com.gdut.education.pojo.Course">
+        SELECT * FROM t_course
+        where fk_user_id=#{user_id,jdbcType=INTEGER}
+        and (course_name like concat('%',#{str,jdbcType=VARCHAR},'%') or course_code like concat('%',#{str,jdbcType=VARCHAR},'%') or introduce like concat('%',#{str,jdbcType=VARCHAR},'%') or semester like concat('%',#{str,jdbcType=VARCHAR},'%') or term like concat('%',#{str,jdbcType=VARCHAR},'%'))
+    </select>
+
+<!--    学生模糊查询-->
+    <select id="studentSelectByStr" resultType="com.gdut.education.pojo.Course">
+        SELECT c.* FROM t_course c,t_user_course uc
+        WHERE uc.fk_user_id = #{learn_user_id,jdbcType=INTEGER}
+        AND c.course_id = uc.fk_course_id
+        and (c.course_name like concat('%',#{str,jdbcType=VARCHAR},'%') or c.course_code like concat('%',#{str,jdbcType=VARCHAR},'%') or c.introduce like concat('%',#{str,jdbcType=VARCHAR},'%') or c.semester like concat('%',#{str,jdbcType=VARCHAR},'%') or c.term like concat('%',#{str,jdbcType=VARCHAR},'%'));
+    </select>
+<!--根据学年、学期查询-->
+    <select id="findByTime" resultType="com.gdut.education.pojo.Course">
+        SELECT * FROM t_course
+        where semester =#{semester,jdbcType=VARCHAR}
+        and term = #{term,jdbcType=VARCHAR}
+        and user_id = #{teach_user_id,jdbcType=INTEGER};
+    </select>
+<!--    根据学年查询-->
+    <select id="findBySemester" resultType="com.gdut.education.pojo.Course">
+        SELECT * FROM t_course
+        where semester =#{semester,jdbcType=VARCHAR}
+        and fk_user_id =  #{teach_user_id,jdbcType=INTEGER};
+    </select>
+
+
+
+
+<!--    创建课程，选择性添加课程-->
+    <insert id="insertSelective" parameterType="com.gdut.education.pojo.Course">
+        insert into t_course
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="course_name != null">
+                course_name,
+            </if>
+            <if test="course_code != null">
+                course_code,
+            </if>
+            <if test="introduce != null">
+                introduce,
+            </if>
+            <if test="semester != null">
+                semester,
+            </if>
+            <if test="term != null">
+                term,
+            </if>
+            <if test="fk_user_id != null">
+                fk_user_id,
+            </if>
+        </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="course_name != null">
+                #{course_name,jdbcType=VARCHAR},
+            </if>
+            <if test="course_code != null">
+                #{course_code,jdbcType=VARCHAR},
+            </if>
+            <if test="introduce != null">
+                #{introduce,jdbcType=VARCHAR},
+            </if>
+            <if test="semester != null">
+                #{semester,jdbcType=VARCHAR},
+            </if>
+            <if test="term != null">
+                #{term,jdbcType=VARCHAR},
+            </if>
+            <if test="fk_user_id != null">
+                #{fk_user_id,jdbcType=INTEGER},
+            </if>
+        </trim>
+    </insert>
+
+
+<!--    删除课程-->
+    <delete id="deleteCourseById" parameterType="int">
+        delete from t_course
+        where course_id = #{course_id,jdbcType=INTEGER}
+    </delete>
+<!--    根据课程码查询课程-->
+    <select id="selectByCourseCode" resultType="com.gdut.education.pojo.Course">
+        select * from t_course
+        where course_code = #{course_code,jdbcType=VARCHAR}
+    </select>
+
+<!--    根据课程Id获取负责人信息-->
+    <select id="selectTeacherByCourserId" resultType="com.gdut.education.pojo.User">
+        select u.* from t_user u,t_course c
+        where c.course_id = #{course_id,jdbcType=INTEGER}
+        and u.user_id = c.fk_user_id
+    </select>
+
+<!--    根据课程Id获取课程信息-->
+    <select id="selectById" resultType="com.gdut.education.pojo.Course">
+        select * from t_course
+        where course_id = #{course_id,jdbcType=INTEGER}
+    </select>
+</mapper>

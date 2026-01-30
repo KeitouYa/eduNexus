@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.gdut.education.mapper.UserSignMapper">
+<!--    查询参与某考勤人数-->
+    <select id="selectUserSignNumByAttendanceId" resultType="com.gdut.education.pojo.UserSign">
+        select user_sign_id,sign_result,fk_user_id,fk_attendance_id,update_time from t_user_sign
+        where fk_attendance_id = #{attendance_id,javaType=INTEGER}
+    </select>
+
+<!--    查询所有参与考勤的用户和考勤细节信息-->
+    <select id="selectByFkAttendanceID" resultType="com.gdut.education.pojo.vo.UserSignInfo">
+        select * from user_sign_info
+        where fk_attendance_id = #{attendance_id,javaType=INTEGER}
+    </select>
+
+    <update id="updateSelective" parameterType="com.gdut.education.pojo.UserSign">
+        update t_user_sign
+        <set>
+            <if test="sign_result != null">
+                sign_result=#{sign_result,jdbcType=VARCHAR},
+            </if>
+        </set>
+        where user_sign_id = #{user_sign_id,jdbcType=INTEGER}
+    </update>
+<!--选择性插入-->
+    <insert id="insertSelective" parameterType="com.gdut.education.pojo.UserSign">
+        insert into t_user_sign(sign_result,fk_user_id,fk_attendance_id)
+        values(#{sign_result,jdbcType=VARCHAR},#{fk_user_id,jdbcType=INTEGER},#{fk_attendance_id,jdbcType=INTEGER});
+    </insert>
+
+<!--    根据用户ID和考勤ID查询签到记录-->
+    <select id="selectByUserIdAndAttendanceId" resultType="com.gdut.education.pojo.UserSign">
+        select * from t_user_sign
+        where fk_user_id = #{user_id,jdbcType=INTEGER}
+        and fk_attendance_id = #{attendance_id,jdbcType=INTEGER}
+    </select>
+
+</mapper>
